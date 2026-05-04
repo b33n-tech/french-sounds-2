@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phonétix · Français Phonétique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --border: #e8e6e0;
+  --border-strong: #c8c4bc;
+  --melodie: #1a56db;
+  --melodie-bg: #eff4ff;
+  --melodie-border: #bfcffe;
+  --percussion: #c2410c;
+  --percussion-bg: #fff7ed;
+  --percussion-border: #fed7aa;
+  --text: #111110;
+  --text-muted: #6b6860;
+  --text-dim: #a8a49e;
+  --highlight: #fef08a;
+  --highlight-melodie: #dbeafe;
+  --highlight-percussion: #ffedd5;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.06);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.16), 0 6px 16px rgba(0,0,0,0.08);
+  --radius: 12px;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Source Sans 3', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+/* HEADER */
+header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(250,250,248,0.93);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  height: 60px; display: flex; align-items: center;
+  padding: 0 2rem; gap: 1.25rem;
+}
+.logo { font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+.logo em { color: var(--melodie); font-style: normal; }
+.search-wrap { flex: 1; max-width: 340px; position: relative; }
+.search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; width: 14px; height: 14px; }
+#searchInput {
+  width: 100%; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 40px; padding: 8px 14px 8px 34px;
+  font-family: var(--font-body); font-size: 0.875rem; color: var(--text); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+#searchInput::placeholder { color: var(--text-dim); }
+#searchInput:focus { border-color: var(--melodie); box-shadow: 0 0 0 3px rgba(26,86,219,0.12); }
+nav { display: flex; gap: 3px; background: #f0eeea; padding: 3px; border-radius: 40px; border: 1px solid var(--border); }
+.tab-btn {
+  background: none; border: none; padding: 5px 18px; border-radius: 40px;
+  font-family: var(--font-body); font-size: 0.82rem; font-weight: 600;
+  color: var(--text-muted); cursor: pointer; transition: all 0.18s; white-space: nowrap;
+}
+.tab-btn.active { background: #fff; color: var(--text); box-shadow: var(--shadow-sm); }
+
+/* MAIN */
+main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+section { display: none; }
+section.active { display: block; animation: fadeUp 0.25s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.section-eyebrow { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.25rem; }
+.section-title { font-family: var(--font-display); font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 0.35rem; }
+.section-sub { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.75rem; }
+
+/* FILTER CHIPS */
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.chip { background: var(--surface); border: 1.5px solid var(--border); padding: 5px 14px; border-radius: 40px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.16s; color: var(--text-muted); }
+.chip:hover { border-color: var(--border-strong); color: var(--text); }
+.chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+.chip.active-melodie { background: var(--melodie-bg); color: var(--melodie); border-color: var(--melodie-border); }
+.chip.active-percussion { background: var(--percussion-bg); color: var(--percussion); border-color: var(--percussion-border); }
+
+/* SONS GRID */
+#sons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.son-card {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+  padding: 1.1rem 0.9rem 0.9rem; cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s, background 0.18s;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px;
+  box-shadow: var(--shadow-sm);
+}
+.son-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.son-card.melodie:hover { border-color: var(--melodie-border); background: var(--melodie-bg); }
+.son-card.percussion:hover { border-color: var(--percussion-border); background: var(--percussion-bg); }
+.son-card.flash { animation: flashCard 0.32s ease; }
+@keyframes flashCard { 0%{transform:scale(1)} 40%{transform:scale(0.93)} 100%{transform:scale(1)} }
+.son-transcription { font-family: var(--font-mono); font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.son-card.melodie .son-transcription { color: var(--melodie); }
+.son-card.percussion .son-transcription { color: var(--percussion); }
+.son-origine { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
+.son-badge { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 40px; margin-top: 2px; }
+.son-card.melodie .son-badge { background: var(--melodie-bg); color: var(--melodie); border: 1px solid var(--melodie-border); }
+.son-card.percussion .son-badge { background: var(--percussion-bg); color: var(--percussion); border: 1px solid var(--percussion-border); }
+.son-card.hidden { display: none !important; }
+
+/* MODAL */
+#modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(17,17,16,0.5); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.22s;
+}
+#modal-overlay.open { opacity: 1; pointer-events: all; }
+#modal {
+  background: var(--surface); border-radius: 20px;
+  border: 1.5px solid var(--border); box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+  transform: translateY(16px) scale(0.97);
+  transition: transform 0.26s cubic-bezier(0.34,1.4,0.64,1);
+}
+#modal-overlay.open #modal { transform: none; }
+
+.modal-header {
+  padding: 2rem 2rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 1.5rem;
+}
+.modal-big { font-family: var(--font-mono); font-size: 5rem; font-weight: 700; line-height: 1; min-width: 110px; text-align: center; padding-top: 4px; }
+.modal-header.melodie .modal-big { color: var(--melodie); }
+.modal-header.percussion .modal-big { color: var(--percussion); }
+.modal-meta { flex: 1; }
+.modal-badge-row { margin-bottom: 0.5rem; }
+.modal-type-badge {
+  display: inline-block; font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 40px;
+}
+.modal-header.melodie .modal-type-badge { background: var(--melodie-bg); color: var(--melodie); border: 1px solid var(--melodie-border); }
+.modal-header.percussion .modal-type-badge { background: var(--percussion-bg); color: var(--percussion); border: 1px solid var(--percussion-border); }
+.modal-nom { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
+.modal-fr { font-size: 0.875rem; color: var(--text-muted); }
+.modal-fr strong { color: var(--text); }
+.modal-close { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 1.1rem; padding: 4px 6px; margin-left: auto; align-self: flex-start; line-height: 1; transition: color 0.15s; border-radius: 6px; }
+.modal-close:hover { color: var(--text); background: var(--bg); }
+
+.modal-body { padding: 1.75rem 2rem; }
+.modal-section-label { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.75rem; }
+.modal-audio-row { margin-bottom: 1.75rem; }
+
+.play-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: none; border-radius: 40px; padding: 10px 22px;
+  font-family: var(--font-body); font-size: 0.875rem; font-weight: 600;
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+}
+.play-btn.melodie-btn { background: var(--melodie); color: #fff; }
+.play-btn.melodie-btn:hover { background: #1448c0; transform: scale(1.03); }
+.play-btn.percussion-btn { background: var(--percussion); color: #fff; }
+.play-btn.percussion-btn:hover { background: #a33509; transform: scale(1.03); }
+.play-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+.modal-examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.exemple-pill {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 40px; padding: 5px 14px 5px 8px;
+  font-size: 0.875rem; cursor: pointer; transition: all 0.16s;
+}
+.exemple-pill:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.pill-play {
+  width: 22px; height: 22px; background: var(--text); color: #fff;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 0.5rem; transition: background 0.15s;
+}
+.exemple-pill:hover .pill-play { background: #059669; }
+.exemple-pill span { color: var(--text); font-weight: 500; }
+
+/* MOTS */
+#mots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.word-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 1.6rem 1.75rem;
+  box-shadow: var(--shadow-sm); transition: box-shadow 0.18s;
+}
+.word-card:hover { box-shadow: var(--shadow-md); }
+.word-label { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.3rem; }
+.word-ortho-display { font-family: var(--font-display); font-size: 1.9rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 1rem; line-height: 1.1; }
+.word-phonetic-row { margin-bottom: 1rem; }
+.phon-word {
+  display: inline-flex; align-items: baseline; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 1rem; font-weight: 700;
+  letter-spacing: 0.01em; cursor: default; user-select: none;
+}
+.phon-chunk {
+  padding: 2px 2px; border-radius: 4px; cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+.phon-chunk:hover { background: var(--highlight); }
+.phon-chunk.melodie:hover { background: var(--highlight-melodie); color: var(--melodie); }
+.phon-chunk.percussion:hover { background: var(--highlight-percussion); color: var(--percussion); }
+.phon-chunk.active { background: var(--highlight); animation: pulseChunk 0.6s ease; }
+@keyframes pulseChunk { 0%{transform:scale(1)} 30%{transform:scale(1.12)} 100%{transform:scale(1)} }
+.phon-sep { color: var(--text-dim); font-size: 0.7rem; padding: 0 1px; pointer-events: none; font-weight: 400; }
+.word-actions { display: flex; gap: 8px; }
+.word-play-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 40px; padding: 5px 14px;
+  font-family: var(--font-body); font-size: 0.78rem; font-weight: 600;
+  cursor: pointer; color: var(--text-muted); transition: all 0.16s;
+}
+.word-play-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+.word-play-btn svg { width: 11px; height: 11px; }
+.word-card.hidden { display: none !important; }
+.no-results { text-align: center; color: var(--text-dim); padding: 3rem; font-size: 0.875rem; font-style: italic; grid-column: 1/-1; }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  header { padding: 0 1rem; gap: 0.75rem; }
+  .logo { font-size: 1.1rem; }
+  .search-wrap { max-width: none; }
+  .tab-btn { padding: 5px 12px; font-size: 0.78rem; }
+  main { padding: 1.2rem; }
+  #sons-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  #mots-grid { grid-template-columns: 1fr; }
+  .modal-header { padding: 1.25rem 1.25rem 1rem; gap: 1rem; }
+  .modal-body { padding: 1.25rem; }
+  .modal-big { font-size: 3.5rem; min-width: 80px; }
+  .word-ortho-display { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Phon<em>é</em>tix</div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Chercher un son ou un mot…" autocomplete="off" spellcheck="false">
+  </div>
+  <nav>
+    <button class="tab-btn active" data-tab="sons">39 Sons</button>
+    <button class="tab-btn" data-tab="mots">Mots</button>
+  </nav>
+</header>
+
+<main>
+  <section id="sons" class="active">
+    <p class="section-eyebrow">Banque phonétique</p>
+    <h1 class="section-title">Les 39 Sons</h1>
+    <p class="section-sub">Cliquez sur une carte pour ouvrir la fiche complète avec exemples et audio.</p>
+    <div class="filter-bar">
+      <div class="chip active" data-filter="all">Tous les sons</div>
+      <div class="chip" data-filter="melodie">🎵 Mélodie — voyelles</div>
+      <div class="chip" data-filter="percussion">🥁 Percussion — consonnes</div>
+    </div>
+    <div id="sons-grid"></div>
+  </section>
+
+  <section id="mots">
+    <p class="section-eyebrow">Vocabulaire</p>
+    <h1 class="section-title">Mots Décomposés</h1>
+    <p class="section-sub">Survolez un mot pour voir le découpage phonétique. Cliquez sur un fragment pour l'entendre seul, ou ▶ pour le mot entier.</p>
+    <div id="mots-grid"></div>
+  </section>
+</main>
+
+<!-- FICHE SON MODAL -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-label="Fiche son">
+  <div id="modal">
+    <div class="modal-header" id="modal-header">
+      <div class="modal-big" id="modal-trans"></div>
+      <div class="modal-meta">
+        <div class="modal-badge-row">
+          <span class="modal-type-badge" id="modal-badge"></span>
+        </div>
+        <div class="modal-nom" id="modal-nom"></div>
+        <div class="modal-fr" id="modal-fr"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-label">Écouter le son isolé</div>
+      <div class="modal-audio-row">
+        <button class="play-btn" id="modal-play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Écouter
+        </button>
+      </div>
+      <div class="modal-section-label">10 exemples — cliquez pour écouter</div>
+      <div class="modal-examples" id="modal-examples"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const SONS = [
+  {ref:"S001",transcription:"ou",  nom:"son OU",        type:"melodie",   fr:"ou",
+   exemples:["pou","fourchette","papou","sous","dessous","roue","genou","cou","mou","fou"]},
+  {ref:"S002",transcription:"ô",   nom:"O fermé",       type:"melodie",   fr:"o (fermé)",
+   exemples:["tôt","mot","eau","bateau","drapeau","marteau","chapeau","seau","vélo","zéro"]},
+  {ref:"S003",transcription:"o",   nom:"O ouvert",      type:"melodie",   fr:"o (ouvert)",
+   exemples:["porte","pomme","robe","botte","côte","homme","donne","sotte","molle","colle"]},
+  {ref:"S004",transcription:"i",   nom:"son I / Y",     type:"melodie",   fr:"i / y",
+   exemples:["idée","y","si","riz","lit","vitre","île","style","bicycle","rideau"]},
+  {ref:"S005",transcription:"wa",  nom:"son OI",        type:"melodie",   fr:"oi",
+   exemples:["poil","roi","loi","bois","toit","joie","doigt","voile","poêle","émoi"]},
+  {ref:"S006",transcription:"on",  nom:"son ON",        type:"melodie",   fr:"on",
+   exemples:["maison","raison","ton","bon","rond","long","pont","mon","don","son"]},
+  {ref:"S007",transcription:"an",  nom:"son AN / EN",   type:"melodie",   fr:"an / en / em",
+   exemples:["temps","maman","vent","dent","enfant","grand","camembert","emmener","ensemble","aidant"]},
+  {ref:"S008",transcription:"in",  nom:"son IN / UN",   type:"melodie",   fr:"in / un",
+   exemples:["dessin","pain","main","vin","bain","sapin","cousin","lutin","commun","brun"]},
+  {ref:"S009",transcription:"eu",  nom:"EU fermé",      type:"melodie",   fr:"eu (fermé)",
+   exemples:["œuf","eux","nœud","feu","bleu","peu","heureux","queue","cheveu","vœu"]},
+  {ref:"S010",transcription:"eur", nom:"EUR ouvert",    type:"melodie",   fr:"eur (ouvert)",
+   exemples:["fleur","peur","sœur","cœur","beurre","chaleur","couleur","menteur","pâleur","danseur"]},
+  {ref:"S011",transcription:"u",   nom:"son U",         type:"melodie",   fr:"u",
+   exemples:["dessus","torture","culture","couture","luxe","plume","bulle","jupe","mur","sucre"]},
+  {ref:"S012",transcription:"e",   nom:"E muet",        type:"melodie",   fr:"e (simple)",
+   exemples:["le","de","je","me","te","se","ce","ne","que","premier"]},
+  {ref:"S013",transcription:"ui",  nom:"son UI",        type:"melodie",   fr:"ui",
+   exemples:["huit","nuit","lui","pluie","bruit","cuit","ennui","fuite","suite","puits"]},
+  {ref:"S014",transcription:"è",   nom:"son È / AI",    type:"melodie",   fr:"è / ai",
+   exemples:["progrès","après","très","frais","lait","paix","neige","reine","mère","père"]},
+  {ref:"S015",transcription:"é",   nom:"son É / ER",    type:"melodie",   fr:"é / er",
+   exemples:["éviter","été","nez","bébé","café","clé","poupée","beauté","légèreté","marcher"]},
+  {ref:"S016",transcription:"si-on",nom:"SION / TION",  type:"melodie",   fr:"sion / tion",
+   exemples:["nation","question","passion","attention","solution","action","position","mention","relation","fiction"]},
+  {ref:"S037",transcription:"zion",nom:"SION voisé",    type:"melodie",   fr:"sion (z)",
+   exemples:["vision","décision","fusion","invasion","conclusion","illusion","révision","explosion","confusion","occasion"]},
+  {ref:"S039",transcription:"a",   nom:"son A",         type:"melodie",   fr:"a",
+   exemples:["table","chat","patte","lac","arbre","cadeau","papa","gare","carte","bras"]},
+  {ref:"S016b",transcription:"y",  nom:"LLE (yod)",     type:"percussion",fr:"lle / ill",
+   exemples:["cheville","grillon","brouille","paille","caille","quille","bille","fille","corail","ail"]},
+  {ref:"S017",transcription:"k",   nom:"son K",         type:"percussion",fr:"k / qu / chr",
+   exemples:["kaki","qui","quand","coq","car","queue","école","chœur","archaïque","orchestre"]},
+  {ref:"S018",transcription:"w",   nom:"son W",         type:"percussion",fr:"w",
+   exemples:["oui","weekend","web","whisky","watt","wallon","cowboy","sandwich","kiwi","ouistiti"]},
+  {ref:"S019",transcription:"s",   nom:"son S / SS",    type:"percussion",fr:"s / ss",
+   exemples:["serpent","si","sable","sac","sous","assez","poisson","tasse","glace","scie"]},
+  {ref:"S020",transcription:"z",   nom:"son Z",         type:"percussion",fr:"s / z",
+   exemples:["maison","rose","douze","cuisine","fraise","oiseau","poison","jalouse","visage","hasard"]},
+  {ref:"S021",transcription:"sh",  nom:"son CH",        type:"percussion",fr:"ch",
+   exemples:["cheville","chat","chien","couche","mouche","cache","poche","cloche","marche","bouche"]},
+  {ref:"S022",transcription:"j",   nom:"son J / GE",    type:"percussion",fr:"j / ge",
+   exemples:["jour","joli","bijou","je","manger","rouge","âge","image","cage","pigeon"]},
+  {ref:"S023",transcription:"n",   nom:"son N",         type:"percussion",fr:"n",
+   exemples:["nounou","nager","noir","neige","nid","nuage","nœud","nacre","nappe","nain"]},
+  {ref:"S024",transcription:"d",   nom:"son D",         type:"percussion",fr:"d",
+   exemples:["dada","dos","dans","deux","douze","dent","dame","diamant","domino","douche"]},
+  {ref:"S025",transcription:"l",   nom:"son L",         type:"percussion",fr:"l / ll",
+   exemples:["lecture","lune","livre","loup","elle","belle","balle","colline","aller","il"]},
+  {ref:"S026",transcription:"v",   nom:"son V",         type:"percussion",fr:"v",
+   exemples:["vivre","vent","vache","vélo","vague","voyage","avion","livre","cheval","ouverture"]},
+  {ref:"S027",transcription:"t",   nom:"son T",         type:"percussion",fr:"t",
+   exemples:["tata","thé","été","tôt","tache","tulipe","tiroir","tante","tour","tête"]},
+  {ref:"S028",transcription:"p",   nom:"son P",         type:"percussion",fr:"p",
+   exemples:["papa","pain","pomme","poisson","panier","pont","poche","porte","pique","pipe"]},
+  {ref:"S029",transcription:"m",   nom:"son M",         type:"percussion",fr:"m",
+   exemples:["manger","mère","main","mou","maman","montre","morue","marteau","mûre","miel"]},
+  {ref:"S030",transcription:"f",   nom:"son F / PH",    type:"percussion",fr:"f / ph",
+   exemples:["fondre","feu","phare","photo","fil","fou","fée","faim","phrase","pharmacie"]},
+  {ref:"S031",transcription:"b",   nom:"son B",         type:"percussion",fr:"b",
+   exemples:["bateau","beau","bol","balle","bouche","bruit","bûche","barbe","bonbon","bébé"]},
+  {ref:"S032",transcription:"r",   nom:"son R",         type:"percussion",fr:"r",
+   exemples:["rat","rire","rouge","rare","roche","roue","carafe","barbe","arbre","pierre"]},
+  {ref:"S033",transcription:"ks",  nom:"X / KS",        type:"percussion",fr:"x (ks)",
+   exemples:["exemple","fixe","axe","taxe","luxe","xylophone","texte","maximum","boxe","index"]},
+  {ref:"S034",transcription:"kz",  nom:"X / GZ",        type:"percussion",fr:"x (gz)",
+   exemples:["exact","examen","exercice","exil","exister","exode","exiger","exhibition","examen","exempt"]},
+  {ref:"S035",transcription:"ni",  nom:"son GN",        type:"percussion",fr:"gn",
+   exemples:["montagne","champagne","peigne","baignoire","poignet","cygne","signe","oignon","grogner","gagner"]},
+  {ref:"S036",transcription:"g",   nom:"son G / GU",    type:"percussion",fr:"g / gu",
+   exemples:["gai","gant","gare","gomme","figure","gourmand","bague","dragon","mangue","garçon"]},
+];
+
+const MOTS = [
+  {word:"fréquence",   syllabes:["fré","kan","s"],          types:["melodie","percussion","percussion"]},
+  {word:"orthographe", syllabes:["or","to","gra","f"],      types:["melodie","melodie","melodie","percussion"]},
+  {word:"français",    syllabes:["fr","an","sè"],           types:["percussion","melodie","melodie"]},
+  {word:"audio",       syllabes:["ô","d","i","ô"],          types:["melodie","percussion","melodie","melodie"]},
+  {word:"tableau",     syllabes:["ta","bl","ô"],            types:["melodie","percussion","melodie"]},
+  {word:"chargeur",    syllabes:["sh","ar","j","eur"],      types:["percussion","melodie","percussion","melodie"]},
+  {word:"pochette",    syllabes:["pô","sh","è","t"],        types:["melodie","percussion","melodie","percussion"]},
+  {word:"bonjour",     syllabes:["b","on","j","ou","r"],    types:["percussion","melodie","percussion","melodie","percussion"]},
+  {word:"merci",       syllabes:["m","è","r","s","i"],      types:["percussion","melodie","percussion","percussion","melodie"]},
+  {word:"hôpital",     syllabes:["ô","p","i","t","a","l"],  types:["melodie","percussion","melodie","percussion","melodie","percussion"]},
+  {word:"guichet",     syllabes:["g","i","sh","é"],         types:["percussion","melodie","percussion","melodie"]},
+];
+
+// ══════════════════════════════════════════════
+// RENDER SONS
+// ══════════════════════════════════════════════
+const grid = document.getElementById('sons-grid');
+SONS.forEach(son => {
+  const card = document.createElement('div');
+  card.className = `son-card ${son.type}`;
+  card.dataset.search = (son.transcription+' '+son.nom+' '+son.fr+' '+son.type).toLowerCase();
+  card.dataset.type = son.type;
+  card.innerHTML = `
+    <div class="son-transcription">${son.transcription}</div>
+    <div class="son-origine">${son.fr}</div>
+    <div class="son-badge">${son.type==='melodie'?'🎵 Mélodie':'🥁 Percussion'}</div>
+  `;
+  card.addEventListener('click', () => openModal(son, card));
+  grid.appendChild(card);
+});
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+const overlay = document.getElementById('modal-overlay');
+
+function openModal(son, card) {
+  document.getElementById('modal-trans').textContent = son.transcription;
+  document.getElementById('modal-nom').textContent = son.nom;
+  document.getElementById('modal-fr').innerHTML = `Graphie française&nbsp;: <strong>${son.fr}</strong>`;
+  document.getElementById('modal-badge').textContent = son.type==='melodie' ? '🎵 Mélodie' : '🥁 Percussion';
+  const mh = document.getElementById('modal-header');
+  mh.className = `modal-header ${son.type}`;
+
+  const pb = document.getElementById('modal-play-btn');
+  pb.className = `play-btn ${son.type}-btn`;
+  pb.onclick = () => speak(son.transcription);
+
+  const exBox = document.getElementById('modal-examples');
+  exBox.innerHTML = '';
+  (son.exemples||[]).forEach(ex => {
+    const pill = document.createElement('div');
+    pill.className = 'exemple-pill';
+    pill.innerHTML = `<div class="pill-play">▶</div><span>${ex}</span>`;
+    pill.addEventListener('click', () => speak(ex));
+    exBox.appendChild(pill);
+  });
+
+  overlay.classList.add('open');
+  if (card) { card.classList.add('flash'); setTimeout(()=>card.classList.remove('flash'),350); }
+}
+
+document.getElementById('modal-close').addEventListener('click', () => overlay.classList.remove('open'));
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') overlay.classList.remove('open'); });
+
+// ══════════════════════════════════════════════
+// RENDER MOTS
+// ══════════════════════════════════════════════
+const motsGrid = document.getElementById('mots-grid');
+MOTS.forEach(mot => {
+  const card = document.createElement('div');
+  card.className = 'word-card';
+  card.dataset.search = mot.word.toLowerCase()+' '+mot.syllabes.join(' ').toLowerCase();
+
+  const chunksHtml = mot.syllabes.map((syl, i) => {
+    const t = mot.types[i] || '';
+    const sep = i < mot.syllabes.length-1 ? `<span class="phon-sep">·</span>` : '';
+    return `<span class="phon-chunk ${t}" data-syl="${syl}">${syl}</span>${sep}`;
+  }).join('');
+
+  card.innerHTML = `
+    <div class="word-label">mot</div>
+    <div class="word-ortho-display">${mot.word}</div>
+    <div class="word-phonetic-row">
+      <div class="phon-word">${chunksHtml}</div>
+    </div>
+    <div class="word-actions">
+      <button class="word-play-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Écouter le mot
+      </button>
+    </div>
+  `;
+
+  card.querySelectorAll('.phon-chunk').forEach(chunk => {
+    chunk.addEventListener('click', e => {
+      e.stopPropagation();
+      speak(chunk.dataset.syl);
+      chunk.classList.remove('active');
+      void chunk.offsetWidth;
+      chunk.classList.add('active');
+      setTimeout(() => chunk.classList.remove('active'), 700);
+    });
+  });
+
+  card.querySelector('.word-play-btn').addEventListener('click', () => speak(mot.word));
+  motsGrid.appendChild(card);
+});
+
+// ══════════════════════════════════════════════
+// SPEECH
+// ══════════════════════════════════════════════
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'fr-FR';
+  utt.rate = 0.75;
+  utt.pitch = 1;
+  speechSynthesis.speak(utt);
+}
+
+// ══════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    document.getElementById('searchInput').value = '';
+    applySearch('');
+  });
+});
+
+// ══════════════════════════════════════════════
+// FILTER CHIPS
+// ══════════════════════════════════════════════
+let activeFilter = 'all';
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.className = 'chip');
+    activeFilter = chip.dataset.filter;
+    if (activeFilter==='all') chip.classList.add('active');
+    else if (activeFilter==='melodie') chip.classList.add('active-melodie');
+    else chip.classList.add('active-percussion');
+    applySearch(document.getElementById('searchInput').value);
+  });
+});
+
+// ══════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════
+document.getElementById('searchInput').addEventListener('input', e => applySearch(e.target.value));
+
+function applySearch(query) {
+  const q = query.trim().toLowerCase();
+  const tab = document.querySelector('section.active').id;
+
+  if (tab === 'sons') {
+    let any = false;
+    document.querySelectorAll('.son-card').forEach(card => {
+      const ok = (!q || card.dataset.search.includes(q)) && (activeFilter==='all' || card.dataset.type===activeFilter);
+      card.classList.toggle('hidden', !ok);
+      if (ok) any = true;
+    });
+    let nr = document.getElementById('sons-nr');
+    if (!nr) { nr=document.createElement('p'); nr.id='sons-nr'; nr.className='no-results'; nr.textContent='Aucun son trouvé.'; grid.appendChild(nr); }
+    nr.style.display = any ? 'none' : 'block';
+  } else {
+    let any = false;
+    document.querySelectorAll('.word-card').forEach(card => {
+      const ok = !q || card.dataset.search.includes(q);
+      card.classList.toggle('hidden', !ok);
+      if (ok) any = true;
+    });
+    let nr = document.getElementById('mots-nr');
+    if (!nr) { nr=document.createElement('p'); nr.id='mots-nr'; nr.className='no-results'; nr.textContent='Aucun mot trouvé.'; motsGrid.appendChild(nr); }
+    nr.style.display = any ? 'none' : 'block';
+  }
+}
+</script>
+</body>
+</html>
